@@ -1,0 +1,19 @@
+name: release
+# Automatic: every push to main with feat/fix/BREAKING commits updates (or
+# opens) a "chore: release vX.Y.Z" PR. Merging it creates the tag AND the
+# GitHub Release with changelog notes. No manual tagging, ever.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          release-type: terraform-module

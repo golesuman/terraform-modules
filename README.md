@@ -30,11 +30,21 @@ module "fn" {
 
 Pin `?ref=vX.Y.Z`. Never track `main` — shared modules, shared fate.
 
-## Versioning
+## Versioning (automatic — release-please)
 
-- One tag versions the whole library (`v1.0.0` = this commit for all modules).
-- Additive changes → minor. Breaking input/output changes → major + migration note in release.
-- Every release keeps [orderflow](../orderflow) green on the new tag before publishing (zero-diff proof on repoint).
+One tag versions the whole library. `feat` → minor, `fix` → patch,
+`BREAKING CHANGE` footer → major. Nothing is tagged by hand:
+
+1. Merge `feat:`/`fix:` commits to `main` as usual.
+2. The **release** workflow opens (or updates) a `chore: release vX.Y.Z` PR
+   with the changelog — `docs:`/`ci:`/`chore:` commits are ignored.
+3. Merge that PR → tag `vX.Y.Z` created + GitHub Release published with
+   the "what changed" notes. That's the document consumers read.
+
+Rules: never retag, never `main`-pin in consumers, one minor of deprecation
+warnings before any removal, breaking change = major + migration section.
+Every release keeps [orderflow](../orderflow) green on the new tag before
+it ships (repoint + zero-diff plan = the extraction proof).
 
 ## Local check
 
