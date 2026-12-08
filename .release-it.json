@@ -1,0 +1,24 @@
+{
+  "$schema": "https://github.com/release-it/release-it/blob/main/config/release-it.schema.json",
+  "git": {
+    "commitMessage": "chore(release): v${version}",
+    "tagName": "v${version}",
+    "requireCleanWorkingDir": false,
+    "pushRepo": "origin"
+  },
+  "github": {
+    "release": true,
+    "releaseName": "v${version}",
+    "draft": false
+  },
+  "npm": {
+    "publish": false
+  },
+  "plugins": {
+    "@release-it/conventional-changelog": {
+      "preset": "conventionalcommits",
+      "infile": "CHANGELOG.md",
+      "header": "# Changelog\n\nReleases, inferred from conventional commits (`feat` → minor, `fix` → patch, `BREAKING CHANGE` → major). Full notes live on each GitHub Release.\n"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "terraform-modules",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shareable versioned Terraform modules (released via CI)",
+  "scripts": {
+    "release": "release-it"
+  },
+  "devDependencies": {
+    "@release-it/conventional-changelog": "^8.0.1",
+    "release-it": "^17.1.1"
+  }
+}

@@ -1,19 +1,46 @@
 name: release
-# Automatic: every push to main with feat/fix/BREAKING commits updates (or
-# opens) a "chore: release vX.Y.Z" PR. Merging it creates the tag AND the
-# GitHub Release with changelog notes. No manual tagging, ever.
+# release-it in CI: pick a bump (or auto-infer from conventional commits),
+# preview with dry_run, then run for real. Tags + GitHub Release + CHANGELOG.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Semver bump (auto = infer from commits since last tag)
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+        required: true
+      dry_run:
+        description: Preview only — no tag, no release, no push
+        type: boolean
+        default: true
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: actions/checkout@v4
         with:
-          release-type: terraform-module
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: release-it
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            npx release-it ${{ inputs.bump == 'auto' && '' || inputs.bump }} --dry-run --no-git.requireCleanWorkingDir
+          else
+            git config user.name "release-it[bot]"
+            git config user.email "release-it[bot]@users.noreply.github.com"
+            npx release-it ${{ inputs.bump == 'auto' && '' || inputs.bump }} --ci
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

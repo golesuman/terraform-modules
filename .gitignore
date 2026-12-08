@@ -5,3 +5,6 @@ crash.*.log
 .DS_Store
 
 .terraform.lock.hcl
+
+# node (release-it runs in CI; lockfile committed for reproducible installs)
+node_modules/

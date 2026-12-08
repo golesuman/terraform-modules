@@ -30,16 +30,17 @@ module "fn" {
 
 Pin `?ref=vX.Y.Z`. Never track `main` — shared modules, shared fate.
 
-## Versioning (automatic — release-please)
+## Versioning (release-it in CI)
 
 One tag versions the whole library. `feat` → minor, `fix` → patch,
 `BREAKING CHANGE` footer → major. Nothing is tagged by hand:
 
-1. Merge `feat:`/`fix:` commits to `main` as usual.
-2. The **release** workflow opens (or updates) a `chore: release vX.Y.Z` PR
-   with the changelog — `docs:`/`ci:`/`chore:` commits are ignored.
-3. Merge that PR → tag `vX.Y.Z` created + GitHub Release published with
-   the "what changed" notes. That's the document consumers read.
+1. Merge conventional commits to `main` as usual.
+2. Actions → **release** (dispatch): pick `auto` (infer) or force
+   `patch|minor|major`. Preview with `dry_run: true` first.
+3. Run for real → release-it bumps `package.json`, prepends `CHANGELOG.md`,
+   commits `chore(release): vX.Y.Z`, pushes tag, and publishes the GitHub
+   Release — those notes *are* the "what changed" document.
 
 Rules: never retag, never `main`-pin in consumers, one minor of deprecation
 warnings before any removal, breaking change = major + migration section.
