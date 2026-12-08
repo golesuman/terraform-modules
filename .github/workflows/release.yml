@@ -1,7 +1,9 @@
 name: release
-# release-it in CI: pick a bump (or auto-infer from conventional commits),
-# preview with dry_run, then run for real. Tags + GitHub Release + CHANGELOG.
+# Automatic on push to main (only for feat/fix/BREAKING commits),
+# plus manual dispatch with dry-run preview.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       bump:
@@ -20,6 +22,8 @@ permissions:
 
 jobs:
   release:
+    # Push events: skip doc/chore/ci-only commits so they never cut empty releases.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'feat') || contains(github.event.head_commit.message, 'fix') || contains(github.event.head_commit.message, 'BREAKING CHANGE')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,14 +37,23 @@ jobs:
 
       - run: npm ci
 
+      - name: resolve bump
+        id: bump
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.bump }}" != "auto" ]; then
+            echo "level=${{ inputs.bump }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "level=$(npx conventional-recommended-bump -p conventionalcommits 2>/dev/null | tail -1)" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: release-it
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            npx release-it ${{ inputs.bump == 'auto' && '' || inputs.bump }} --dry-run --no-git.requireCleanWorkingDir
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            npx release-it ${{ steps.bump.outputs.level }} --dry-run
           else
             git config user.name "release-it[bot]"
             git config user.email "release-it[bot]@users.noreply.github.com"
-            npx release-it ${{ inputs.bump == 'auto' && '' || inputs.bump }} --ci
+            npx release-it ${{ steps.bump.outputs.level }} --ci
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
